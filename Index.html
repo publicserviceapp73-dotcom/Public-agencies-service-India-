@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Public Service Agency - Since 2026</title>
+    
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+    <style>
+        :root { --blue: #1a4ab2; --gold: #D4AF37; --light-bg: #f2f5f8; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: var(--light-bg); margin: 0; padding-bottom: 80px; }
+
+        /* Header Design (Image 13072 pattern) */
+        header { background: var(--blue); color: white; padding: 15px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+        .logo-box { background: white; color: var(--blue); font-weight: 900; padding: 5px 12px; border-radius: 4px; font-size: 22px; }
+        .header-text { flex: 1; margin-left: 15px; }
+        .header-text h1 { font-size: 16px; margin: 0; text-transform: uppercase; }
+        .header-text p { font-size: 10px; margin: 0; opacity: 0.8; }
+        .admin-lock { background: rgba(255,255,255,0.2); padding: 8px; border-radius: 50%; cursor: pointer; }
+
+        /* Banner (Image 13063 pattern) */
+        .banner { width: 100%; height: auto; border-bottom: 4px solid var(--gold); }
+        .banner img { width: 100%; display: block; }
+
+        /* Category Grid (Image 13072 pattern) */
+        .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; padding: 15px; }
+        .card { background: white; border-radius: 15px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.1); text-align: center; transition: 0.3s; }
+        .card:active { transform: scale(0.95); }
+        .card img { width: 100%; height: 120px; object-fit: cover; background: #ddd; }
+        .card b { display: block; padding: 12px 5px; font-size: 13px; color: #333; }
+
+        /* Bottom Floating Buttons */
+        .live-help { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--blue); color: white; padding: 12px 25px; border-radius: 50px; display: flex; align-items: center; gap: 10px; font-weight: bold; box-shadow: 0 5px 20px rgba(0,0,0,0.3); cursor: pointer; z-index: 1000; width: 80%; justify-content: center; }
+
+        /* Forms & Modals */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 2000; overflow-y: auto; }
+        .modal-content { background: white; width: 90%; max-width: 400px; margin: 40px auto; border-radius: 20px; padding: 25px; position: relative; }
+        input, textarea { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; }
+        .submit-btn { background: var(--blue); color: white; border: none; width: 100%; padding: 15px; border-radius: 10px; font-weight: bold; cursor: pointer; }
+
+        /* Chat System */
+        #chat-window { display: none; flex-direction: column; background: #e5ddd5; position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 3000; }
+        .chat-msgs { flex: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; }
+        .msg { padding: 10px 15px; margin: 5px; border-radius: 10px; max-width: 80%; font-size: 14px; }
+        .sent { align-self: flex-end; background: #dcf8c6; }
+        .received { align-self: flex-start; background: white; }
+
+        /* Admin Area */
+        .admin-box { background: #f9f9f9; border-left: 5px solid var(--blue); padding: 10px; margin-bottom: 10px; border-radius: 5px; text-align: left; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo-box">PSA</div>
+    <div class="header-text">
+        <h1>PUBLIC SERVICE AGENCY</h1>
+        <p>SINCE 2026 • QUALITY ASSURANCE</p>
+    </div>
+    <div class="admin-lock" onclick="adminAccess()">🔒</div>
+</header>
+
+<div class="banner">
+    <img src="13063.png" alt="Main Banner">
+</div>
+
+<div class="grid">
+    <div class="card" onclick="openOrder('ROOM RENT (রুম ভাড়া)')">
+        <img src="https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=300" alt="Room">
+        <b>ROOM RENT (রুম ভাড়া)</b>
+    </div>
+    <div class="card" onclick="openOrder('COMPANY JOBS (চাকরি চাই)')">
+        <img src="https://images.unsplash.com/photo-1454165833767-02a6ed8a687a?w=300" alt="Job">
+        <b>COMPANY JOBS (চাকরি চাই)</b>
+    </div>
+    <div class="card" onclick="openOrder('SOFTWARE & WEB DEV')">
+        <img src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=300" alt="Dev">
+        <b>SOFTWARE & WEB DEV</b>
+    </div>
+    <div class="card" onclick="openOrder('PATIENT CARE (রোগী দেখা)')">
+        <img src="https://images.unsplash.com/photo-1576765608535-5f04d1e3f289?w=300" alt="Care">
+        <b>PATIENT CARE (রোগী দেখা)</b>
+    </div>
+    <div class="card" onclick="openOrder('BABY SITTER (বাচ্চা রাখা)')">
+        <img src="https://images.unsplash.com/photo-1581578731548-c64695cc6958?w=300" alt="Baby">
+        <b>BABY SITTER (বাচ্চা রাখা)</b>
+    </div>
+    <div class="card" onclick="openOrder('HOUSE MAID (কাজের লোক)')">
+        <img src="https://images.unsplash.com/photo-1584622650111-993a426fbf0a?w=300" alt="Maid">
+        <b>HOUSE MAID (কাজের লোক)</b>
+    </div>
+</div>
+
+<div class="live-help" onclick="toggleChat()">
+    <span>💬</span> LIVE HELP CENTER
+</div>
+
+<div id="orderModal" class="modal">
+    <div class="modal-content">
+        <h2 id="orderTitle" style="color:var(--blue); margin-top:0;">Service Request</h2>
+        <input type="text" id="custName" placeholder="আপনার নাম">
+        <input type="number" id="custPhone" placeholder="আপনার ফোন নম্বর">
+        <input type="text" id="custLoc" placeholder="ঠিকানা">
+        <textarea id="custMsg" placeholder="আপনার কি সার্ভিস প্রয়োজন বিস্তারিত লিখুন..."></textarea>
+        <button class="submit-btn" onclick="saveOrder()">সাবমিট করুন</button>
+        <button onclick="closeModal()" style="background:none; border:none; color:red; width:100%; margin-top:10px; cursor:pointer;">বন্ধ করুন</button>
+    </div>
+</div>
+
+<div id="chat-window">
+    <div style="background:var(--blue); color:white; padding:15px; display:flex; justify-content:space-between; align-items:center;">
+        <b>Customer Support (Real-Time)</b>
+        <button onclick="toggleChat()" style="background:none; border:none; color:white; font-size:20px;">✕</button>
+    </div>
+    <div class="chat-msgs" id="chatList"></div>
+    <div style="background:white; padding:10px; display:flex; gap:5px;">
+        <input type="text" id="msgInput" placeholder="এখানে লিখুন..." style="margin:0; flex:1;">
+        <button onclick="sendMsg()" style="background:var(--blue); color:white; border:none; padding:10px 20px; border-radius:8px;">Send</button>
+    </div>
+</div>
+
+<div id="adminModal" class="modal">
+    <div class="modal-content" style="max-width:600px;">
+        <h3 style="color:var(--blue)">ADMIN DASHBOARD (Incoming Requests)</h3>
+        <div id="adminData"></div>
+        <button onclick="location.reload()" style="background:red; color:white; border:none; width:100%; padding:10px; margin-top:10px; border-radius:8px;">LOGOUT</button>
+    </div>
+</div>
+
+<script>
+/* Firebase Configuration - Updated with your database */
+const firebaseConfig = {
+    apiKey: "AIzaSyBzPB54UFETqwp44RLLG7OCieuBrcLrED8",
+    authDomain: "business-mart-ce95b.firebaseapp.com",
+    databaseURL: "https://business-mart-ce95b-default-rtdb.firebaseio.com",
+    projectId: "business-mart-ce95b",
+    storageBucket: "business-mart-ce95b.firebasestorage.app",
+    messagingSenderId: "170861890839",
+    appId: "1:170861890839:web:0c08c0c7eff0866f533b52"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+let selectedService = "";
+let isAdmin = false;
+
+/* Service Logic */
+function openOrder(service) {
+    selectedService = service;
+    document.getElementById('orderTitle').innerText = service;
+    document.getElementById('orderModal').style.display = 'block';
+}
+
+function closeModal() { document.getElementById('orderModal').style.display = 'none'; }
+
+function saveOrder() {
+    const data = {
+        service: selectedService,
+        name: document.getElementById('custName').value,
+        phone: document.getElementById('custPhone').value,
+        loc: document.getElementById('custLoc').value,
+        msg: document.getElementById('custMsg').value,
+        time: new Date().toLocaleString()
+    };
+    if(!data.name || !data.phone) return alert("দয়া করে নাম ও ফোন নম্বর দিন।");
+    
+    db.ref("orders").push(data).then(() => {
+        alert("আপনার রিকোয়েস্ট সফল হয়েছে!");
+        closeModal();
+        toggleChat();
+    });
+}
+
+/* Chat Logic */
+function toggleChat() {
+    const win = document.getElementById('chat-window');
+    win.style.display = (win.style.display === 'flex') ? 'none' : 'flex';
+}
+
+function sendMsg() {
+    const txt = document.getElementById('msgInput').value;
+    if(!txt) return;
+    const sender = isAdmin ? "Admin" : "Customer";
+    db.ref("live_chats").push({ sender, text: txt, time: Date.now() });
+    document.getElementById('msgInput').value = "";
+}
+
+db.ref("live_chats").limitToLast(20).on("value", snap => {
+    const list = document.getElementById('chatList');
+    list.innerHTML = "";
+    snap.forEach(c => {
+        const m = c.val();
+        const cls = (isAdmin && m.sender === "Admin") || (!isAdmin && m.sender === "Customer") ? "sent" : "received";
+        list.innerHTML += `<div class="msg ${cls}">${m.text}</div>`;
+    });
+    list.scrollTop = list.scrollHeight;
+});
+
+/* Admin Logic */
+function adminAccess() {
+    const pass = prompt("Admin Password?");
+    if(pass === "787648255") {
+        isAdmin = true;
+        document.getElementById('adminModal').style.display = 'block';
+        loadAdminData();
+    } else { alert("ভুল পাসওয়ার্ড!"); }
+}
+
+function loadAdminData() {
+    db.ref("orders").on("value", snap => {
+        const area = document.getElementById('adminData');
+        area.innerHTML = "";
+        snap.forEach(child => {
+            const v = child.val();
+            area.innerHTML += `<div class="admin-box">
+                <b>${v.service}</b><br>
+                নাম: ${v.name} | ফোন: ${v.phone}<br>
+                ঠিকানা: ${v.loc}<br>
+                মেসেজ: ${v.msg}<br>
+                <small>${v.time}</small>
+                <button onclick="deleteOrder('${child.key}')" style="background:red; color:white; border:none; padding:2px 8px; border-radius:4px; float:right;">Delete</button>
+            </div>`;
+        });
+    });
+}
+
+function deleteOrder(key) { if(confirm("মুছে ফেলবেন?")) db.ref("orders/"+key).remove(); }
+</script>
+
+</body>
+</html>
